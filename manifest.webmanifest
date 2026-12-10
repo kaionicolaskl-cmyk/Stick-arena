@@ -1,12 +1,12 @@
 {
-  "name": "STICK ARENA",
+  "name": "STICK ARENA V5",
   "short_name": "Stick Arena",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#080d18",
-  "theme_color": "#080d18",
+  "background_color": "#070b13",
+  "theme_color": "#070b13",
   "icons": [
     {
       "src": "icon-192.png",
