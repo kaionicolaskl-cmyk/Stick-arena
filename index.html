@@ -1,138 +1,155 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#080b14"><title>STICK ARENA 3.0</title>
-<style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b14;color:#f4f7ff;font-family:system-ui,Arial;touch-action:none}canvas{width:100vw;height:100dvh;display:block}
-#hud{position:fixed;inset:0;padding:10px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.top{display:flex;justify-content:space-between;gap:8px}.health{width:min(37vw,280px);background:#101a2ddd;border:1px solid #354c69;padding:7px 9px;border-radius:11px}.name{font-size:10px;font-weight:900;letter-spacing:1px;margin-bottom:4px}.bar{height:9px;background:#29364a;border-radius:10px;overflow:hidden}.fill{height:100%;width:100%;background:linear-gradient(90deg,#21c7ed,#a1f5ff)}#ehp{background:linear-gradient(90deg,#ff477e,#ffb06c)}#clock{background:#101a2ddd;border:1px solid #354c69;border-radius:10px;padding:7px 10px;text-align:center;font-size:10px;white-space:nowrap}
-.bottom{display:flex;justify-content:space-between;align-items:end;gap:5px}.group{display:flex;gap:5px;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px}.buttons{display:grid;grid-template-columns:repeat(3,48px);gap:4px}
-button{color:white;background:linear-gradient(#2a405e,#15243a);border:1px solid #526b8b;border-radius:11px;min-height:40px;font-weight:900;font-size:9px;box-shadow:0 3px #050811;touch-action:none;user-select:none}.pad button{font-size:17px}.buttons button{padding:2px}.buttons .special{background:linear-gradient(#7048bd,#36225e);border-color:#a27bff}.buttons .guard{border-color:#50cfe0}.buttons .manual{border-color:#e0ac5b}
-button:active,button.down{transform:translateY(2px);box-shadow:0 1px #050811;background:#315778}
-#energy{position:fixed;bottom:104px;left:12px;width:110px;height:5px;background:#26344b;border-radius:6px;overflow:hidden;pointer-events:none}#energy i{display:block;height:100%;width:0;background:#b983ff}
-#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);font-size:clamp(21px,5vw,40px);font-weight:1000;letter-spacing:2px;text-shadow:0 0 18px #58eaff;color:white;opacity:0;pointer-events:none;white-space:nowrap}
-#intro{position:fixed;inset:0;background:#050914ed;display:grid;place-items:center;padding:16px;z-index:5}.panel{width:min(520px,100%);padding:22px;background:linear-gradient(145deg,#192943,#0c1424);border:1px solid #456080;border-radius:20px;text-align:center;box-shadow:0 20px 80px #000}.panel h1{font-size:clamp(30px,8vw,46px);margin:0;letter-spacing:2px}.panel h1 span{color:#55e8ff}.panel p{color:#bdcbe0;font-size:13px;line-height:1.5}.panel button{padding:12px 22px;background:linear-gradient(#1685a4,#10445f);border-color:#55e8ff;font-size:14px}
-#editor{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,92vw);max-height:80vh;overflow:auto;display:none;z-index:4;background:#101a2af2;border:1px solid #59718f;border-radius:16px;padding:14px;box-shadow:0 10px 50px #000}.editorhead{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px}.editorrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.editorrow button{flex:1;min-width:85px}.editorrow select{flex:1;min-width:130px;background:#1a2b43;color:white;border:1px solid #526b8b;border-radius:8px;padding:8px}.small{font-size:10px;color:#9fb1ce}
-@media(min-width:700px){.pad{grid-template-columns:repeat(3,55px);grid-template-rows:repeat(2,50px)}.buttons{grid-template-columns:repeat(3,68px)}button{font-size:11px}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d18">
+<meta name="description" content="STICK ARENA: combate stickman 2D, combos, arenas e treino.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#080b14">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>STICK ARENA // Combat Lab</title>
+<style>
+:root{--bg:#080d18;--panel:#101a2c;--line:#263854;--cyan:#50e6ff;--orange:#ff9c50;--white:#edf7ff;--muted:#8ea4bd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none;user-select:none}
+button{font:inherit;color:inherit;border:1px solid #36506e;background:linear-gradient(180deg,#1a2a43,#101a2c);border-radius:12px;padding:12px 16px;font-weight:800;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 0 #060a12}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #060a12}button.primary{background:linear-gradient(180deg,#26cde8,#087b9a);border-color:#74f1ff;color:#03121a}button.warn{background:linear-gradient(180deg,#ffb46d,#b95025);border-color:#ffd0a2;color:#1b0b03}
+#app{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 0%,#14243d,#080d18 70%);overflow:hidden}
+#rotate{display:none;position:absolute;inset:0;z-index:100;background:#080d18;align-items:center;justify-content:center;text-align:center;padding:25px}
+#rotate .phone{font-size:54px;display:block;animation:tilt 1.5s infinite alternate}@keyframes tilt{to{transform:rotate(90deg)}}
+@media(orientation:portrait){#rotate{display:flex}#app>*:not(#rotate){visibility:hidden}}
+#menu{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:clamp(12px,3vw,34px);background:linear-gradient(110deg,#080d18ee,#0a1424d9),radial-gradient(circle at 80% 20%,#15405b,#080d18)}
+.menuGrid{width:min(1100px,100%);height:min(650px,100%);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(12px,2vw,26px)}
+.brand{display:flex;flex-direction:column;justify-content:center;position:relative;padding:clamp(12px,3vw,36px);border:1px solid #29425e;border-radius:24px;background:linear-gradient(145deg,#10243a,#0b1321 68%);overflow:hidden}
+.brand:after{content:"";position:absolute;width:380px;height:380px;border:1px solid #1d6981;border-radius:50%;right:-120px;bottom:-190px;box-shadow:0 0 0 28px #0b72801a,0 0 0 60px #0b728012}
+.kicker{color:var(--cyan);font-size:clamp(10px,1.4vw,14px);letter-spacing:.3em;font-weight:900}
+.logo{font-size:clamp(38px,7vw,82px);line-height:.9;font-weight:1000;letter-spacing:-.07em;margin:14px 0;text-shadow:0 0 25px #35dff544}
+.logo span{color:var(--cyan)}.tag{color:#a9bed4;max-width:400px;font-size:clamp(12px,1.7vw,16px);line-height:1.5}
+.version{margin-top:auto;padding-top:20px;color:#66829e;font-size:11px;letter-spacing:.15em}
+.menuPanel{border:1px solid #29425e;border-radius:24px;background:#0c1728ed;padding:clamp(14px,2.5vw,28px);display:flex;flex-direction:column;justify-content:center;gap:11px}
+.menuPanel h2{font-size:clamp(17px,2.5vw,25px);margin:0 0 5px}.menuPanel p{color:var(--muted);font-size:12px;margin:0 0 6px}
+.menuPanel button{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;min-height:46px}
+.menuPanel button small{color:#8ba7c1;font-size:10px}
+#subpanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:#050a13eF;z-index:20}
+.subcard{width:min(720px,100%);max-height:95%;overflow:auto;border:1px solid #35516f;border-radius:20px;background:#101c30;padding:clamp(14px,3vw,26px)}
+.subcard h2{margin:0 0 14px}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.choice{min-height:85px;text-align:left}.choice.selected{border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan),0 0 22px #36dfff33}.choice b{display:block}.choice small{display:block;color:#9ab1c9;margin-top:5px;font-weight:500}
+.subactions{display:flex;gap:10px;margin-top:15px;justify-content:flex-end}
+#game{position:absolute;inset:0;display:none;background:#060b14}
+#arena{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;inset:0;pointer-events:none;padding:clamp(7px,1.5vw,16px);display:flex;flex-direction:column;justify-content:space-between}
+.topHud{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+.fighterHud{min-width:0}.fighterHud.right{text-align:right}
+.nameLine{font-size:clamp(10px,1.5vw,15px);font-weight:900;letter-spacing:.1em;text-shadow:0 2px 5px #000}
+.bar{height:clamp(9px,1.4vw,15px);border:1px solid #d5e7ff66;background:#07101dcc;border-radius:20px;overflow:hidden;margin-top:5px;max-width:440px}.right .bar{margin-left:auto}
+.hp{height:100%;width:100%;background:linear-gradient(90deg,#16d7a0,#a5ffcf);transition:width .12s}.right .hp{background:linear-gradient(90deg,#ffb06a,#ff5c68)}
+.stamina{height:4px;background:#526b83;margin-top:3px;border-radius:9px;overflow:hidden;max-width:440px}.stamina i{display:block;height:100%;background:#54dfff;width:100%}
+.timer{font-size:clamp(22px,4vw,42px);font-weight:1000;text-align:center;line-height:1;text-shadow:0 3px 10px #000}.round{font-size:9px;letter-spacing:.2em;color:#a8bfd7;text-align:center;margin-top:4px}
+.bottomHud{display:flex;justify-content:space-between;align-items:end;gap:10px}
+.controls{display:flex;gap:clamp(5px,1vw,10px);align-items:end;pointer-events:auto}
+.ctrl{width:clamp(43px,7vw,68px);height:clamp(43px,7vw,68px);border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;font-size:clamp(12px,1.8vw,17px);background:linear-gradient(145deg,#263d59dd,#0e1b2ddd);border:1px solid #8caecb88;box-shadow:0 4px 0 #03070d, inset 0 1px #ffffff22;touch-action:none}
+.ctrl.attack{border-color:#ffb36b;color:#ffe0bd}.ctrl.special{border-color:#55eaff;color:#a8f6ff}.ctrl.utility{border-color:#a4b8d1}
+#stickArea{width:clamp(90px,17vw,155px);height:clamp(80px,15vw,130px);position:relative;pointer-events:auto;touch-action:none}
+#stickBase{position:absolute;left:5%;bottom:3%;width:75%;height:75%;border-radius:50%;background:#162a40aa;border:1px solid #7894b477}
+#stickKnob{position:absolute;width:36%;height:36%;left:24.5%;bottom:22.5%;border-radius:50%;background:#a9eaffaa;border:1px solid #d4f7ff;box-shadow:0 0 20px #40dfff55}
+#pause{pointer-events:auto;width:40px;height:40px;padding:0;text-align:center}
+.hint{font-size:10px;color:#d0e4f6aa;text-align:center;max-width:150px}
+#pauseMenu{display:none;position:absolute;inset:0;background:#030711c9;z-index:10;align-items:center;justify-content:center;padding:18px}
+.pauseCard{width:min(420px,100%);background:#101d31;border:1px solid #42607e;border-radius:20px;padding:24px;text-align:center}.pauseCard h2{margin:0 0 6px}.pauseCard p{color:#9db2c8;font-size:13px}.pauseCard button{width:100%;margin-top:9px}
+#toast{position:absolute;top:20%;left:50%;transform:translateX(-50%);font-weight:1000;font-size:clamp(18px,4vw,38px);letter-spacing:.12em;color:white;text-shadow:0 3px 15px #000;pointer-events:none;opacity:0;transition:opacity .2s}
+@media(max-height:430px){.menuGrid{height:100%}.menuPanel{gap:6px}.menuPanel button{min-height:37px;padding:8px 12px}.brand{padding:14px}.logo{font-size:clamp(32px,6vw,62px)}}
+</style>
 </head>
 <body>
-<canvas id="cv"></canvas>
-<div id="hud">
- <div class="top">
-  <div class="health"><div class="name">AZUL · JOGADOR</div><div class="bar"><div class="fill" id="php"></div></div></div>
-  <div id="clock">ARENA 01<br>00:00</div>
-  <div class="health"><div class="name" style="text-align:right">VERMELHO · CPU</div><div class="bar"><div class="fill" id="ehp"></div></div></div>
- </div>
- <div class="bottom">
-  <div class="group"><div class="pad"><span></span><button data-k="jump">↑</button><span></span><button data-k="left">◀</button><button data-k="crouch">↓</button><button data-k="right">▶</button></div></div>
-  <div class="group"><div class="buttons">
-   <button data-k="punch">SOCO</button><button data-k="kick">CHUTE</button><button class="guard" data-k="guard">DEFESA</button>
-   <button class="manual" data-k="arm">BRAÇO</button><button class="manual" data-k="leg">PERNA</button><button class="special" data-k="special">ESPECIAL</button>
-   <button data-k="dodge">ESQUIVA</button><button data-k="grab">AGARRÃO</button><button data-k="editor">CRIAR GOLPE</button>
-  </div></div>
- </div>
+<div id="app">
+ <div id="rotate"><div><span class="phone">📱</span><h2>Gire o celular</h2><p>STICK ARENA foi feito para jogar na horizontal.</p></div></div>
+ <section id="menu">
+  <div class="menuGrid">
+   <div class="brand"><div class="kicker">COMBAT LAB // 2D FIGHTING</div><div class="logo">STICK<br><span>ARENA</span></div><div class="tag">Entre na arena. Domine o tempo, encaixe combos e crie seu próprio estilo de luta.</div><div class="version">SEASON 01 · BUILD 04 · MOBILE EDITION</div></div>
+   <div class="menuPanel"><h2>MENU PRINCIPAL</h2><p>Escolha como quer lutar.</p>
+    <button class="primary" onclick="startGame('versus')">JOGAR 1 VS 1 <small>› COMBATE</small></button>
+    <button onclick="startGame('training')">MODO TREINO <small>› SEM PRESSÃO</small></button>
+    <button onclick="openSub('maps')">ARENAS <small>› 3 MAPAS</small></button>
+    <button onclick="openSub('controls')">COMANDOS <small>› CONTROLES</small></button>
+    <button onclick="openSub('settings')">CONFIGURAÇÕES <small>› ÁUDIO / TELA</small></button>
+   </div>
+  </div>
+ </section>
+ <section id="subpanel"><div class="subcard" id="subcontent"></div></section>
+ <section id="game">
+  <canvas id="arena"></canvas>
+  <div class="hud">
+   <div class="topHud">
+    <div class="fighterHud"><div class="nameLine">PLAYER 01 <span style="color:#50e6ff">◆</span></div><div class="bar"><div class="hp" id="hp1"></div></div><div class="stamina"><i id="st1"></i></div></div>
+    <div><div class="timer" id="timer">99</div><div class="round" id="roundLabel">ROUND 01</div></div>
+    <div class="fighterHud right"><div class="nameLine">CPU <span style="color:#ff9c50">◆</span></div><div class="bar"><div class="hp" id="hp2"></div></div><div class="stamina"><i id="st2"></i></div></div>
+   </div>
+   <div class="bottomHud">
+    <div style="display:flex;align-items:end;gap:8px"><div id="stickArea"><div id="stickBase"></div><div id="stickKnob"></div></div><div class="hint">MOVIMENTO<br>arraste o analógico</div></div>
+    <div class="controls">
+     <button class="ctrl utility" data-act="block">DEF</button>
+     <button class="ctrl utility" data-act="dodge">ESQ</button>
+     <button class="ctrl attack" data-act="punch">SOC</button>
+     <button class="ctrl attack" data-act="kick">CHU</button>
+     <button class="ctrl attack" data-act="grab">AGAR</button>
+     <button class="ctrl special" data-act="special">SP</button>
+     <button id="pause" onclick="pauseGame()">Ⅱ</button>
+    </div>
+   </div>
+  </div>
+  <div id="toast"></div>
+  <div id="pauseMenu"><div class="pauseCard"><h2 id="pauseTitle">PAUSADO</h2><p id="pauseText">Respire. A luta continua quando você quiser.</p><button class="primary" onclick="resumeGame()">CONTINUAR</button><button onclick="restartGame()">REINICIAR LUTA</button><button onclick="backToMenu()">VOLTAR AO MENU</button></div></div>
+ </section>
 </div>
-<div id="energy"><i id="enfill"></i></div><div id="toast"></div>
-<div id="editor">
- <div class="editorhead"><span>EDITOR DE SEQUÊNCIA</span><button id="closeEditor">X</button></div>
- <div class="small">Monte uma sequência de movimentos e teste na arena.</div>
- <div class="editorrow"><select id="move"><option value="punch">Soco</option><option value="kick">Chute</option><option value="dodge">Esquiva</option><option value="grab">Agarrão</option><option value="special">Especial</option></select><button id="addMove">Adicionar</button></div>
- <div id="sequence" class="small">Sequência vazia</div>
- <div class="editorrow"><button id="playSequence">EXECUTAR SEQUÊNCIA</button><button id="clearSequence">LIMPAR</button></div>
- <div class="small">Dica: sequências são executadas movimento por movimento. Especial exige energia.</div>
-</div>
-<div id="intro"><div class="panel"><h1>STICK <span>ARENA 3.0</span></h1>
-<p><b>ANIMATION FIGHT</b><br>Esqueleto articulado, combos, esquiva, agarrões, contra-ataques e editor de sequências.</p>
-<p><b>SOCO + CHUTE</b> para combos · <b>DEFESA</b> para bloquear · <b>ESQUIVA</b> para escapar · <b>CRIAR GOLPE</b> para montar sua sequência.</p>
-<button id="start">ENTRAR NA ARENA</button><p class="small">Teclado: A/D mover · W pular · S agachar · J soco · K chute · L defesa · U braço · I perna · O especial · Espaço esquiva · G agarrão</p>
-</div></div>
 <script>
-(()=>{
-const c=document.querySelector('#cv'),ctx=c.getContext('2d');let W,H,D=1,playing=false,finished=false,clock=0,last=0,shake=0,particles=[],labels=[],sequence=[],seqIndex=0,seqWait=0,seqPlaying=false;
-const held={left:false,right:false,jump:false,crouch:false,guard:false};
-const make=(x,color,face)=>({x,y:0,vx:0,vy:0,hp:100,energy:0,color,face,ground:true,attack:'',phase:0,cool:0,stun:0,combo:0,comboT:0,hitDone:false,dodge:0,grab:0,pose:0});
-const player=make(0,'#60eaff',1),enemy=make(0,'#ff5b91',-1);
-const floor=()=>H*.77,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function resize(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;ctx.setTransform(D,0,0,D,0,0);if(!playing){player.x=W*.3;enemy.x=W*.7;player.y=enemy.y=floor()}}addEventListener('resize',resize);resize();
-function say(t){let e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(()=>e.style.opacity=0,800)}
-function burst(x,y,col,n=12){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=1+Math.random()*5;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:24+Math.random()*15,col})}}
-function startAttack(f,type){if(!playing||finished||f.cool>0||f.stun>0)return;if(type==='special'&&f===player&&f.energy<40){say('ENERGIA INSUFICIENTE');return}
- if(type==='special'&&f===player){f.energy-=40;say('ESPECIAL!')}
- f.attack=type;f.phase=type==='special'?34:type==='kick'?26:type==='grab'?23:18;f.cool=type==='special'?55:type==='kick'?30:19;f.hitDone=false;
- if(f===player&&['punch','kick'].includes(type)){f.combo++;f.comboT=100;f.energy=clamp(f.energy+(type==='kick'?12:7),0,100);if(f.combo>=3){say(f.combo+' HIT COMBO');burst(f.x,f.y-65,'#75f4ff',16)}}
-}
-function impact(a,b,type){let reach=type==='special'?132:type==='kick'?105:type==='grab'?83:82,dx=(b.x-a.x)*a.face;if(dx<=0||dx>=reach||Math.abs(a.y-b.y)>118)return;
- if(type==='grab'){b.x=a.x+a.face*48;b.vx=a.face*2;b.stun=30;b.hp=Math.max(0,b.hp-12);say('AGARRÃO!');burst(b.x,b.y-55,'#ffe08a',16);shake=7;return}
- if(b===player&&held.guard){b.hp=Math.max(0,b.hp-2);burst(b.x,b.y-55,'#68eaff',5);return}
- if(b===player&&b.dodge>0){say('ESQUIVA!');return}
- let dmg=type==='special'?24:type==='kick'?14:9;b.hp=Math.max(0,b.hp-dmg);b.stun=type==='special'?25:13;b.vx=a.face*(type==='special'?10:5);b.vy=type==='special'?-5:-2;shake=type==='special'?13:6;burst(b.x,b.y-55,b.color, type==='special'?24:13);labels.push({x:b.x,y:b.y-90,t:'-'+dmg,life:42});if(b===enemy)player.energy=clamp(player.energy+5,0,100)
-}
-function doDodge(){if(!playing||player.cool>0||player.stun>0)return;player.dodge=22;player.cool=23;player.vx=-player.face*7;player.attack='dodge';player.phase=18;player.hitDone=true;burst(player.x,player.y-45,'#8ceeff',8)}
-function doGrab(f){startAttack(f,'grab')}
-function moveInput(k,on){if(k in held){held[k]=on;return}if(!on)return;if(k==='punch'||k==='kick'||k==='special')startAttack(player,k);if(k==='arm'||k==='leg'){if(player.cool>0)return;player.attack=k==='arm'?'punch':'kick';player.phase=18;player.cool=15;player.hitDone=false}if(k==='dodge')doDodge();if(k==='grab')doGrab(player);if(k==='editor')openEditor()}
-function openEditor(){document.querySelector('#editor').style.display='block';}
-function execute(type){if(type==='dodge')doDodge();else if(type==='grab')doGrab(player);else startAttack(player,type)}
-function drawStick(f,isPlayer){
- const x=f.x,y=f.y,face=f.face,col=f.color,glow=isPlayer?'#27d4f5':'#fa3f7b',t=clock*.012+(isPlayer?0:1.5),walk=Math.sin(t)*.72,atk=f.attack,active=!!atk;
- let crouch=isPlayer&&held.crouch&&f.ground,dodge=f.dodge>0,lean=atk==='special'?-12:active?-6:crouch?9:0;
- ctx.save();ctx.translate(x,y+(f.ground?Math.sin(t*1.4)*(Math.abs(f.vx)>.5?2.7:1):0));ctx.scale(face,1);ctx.lineCap='round';ctx.lineJoin='round';
- const line=(a,b,d,e,w=6)=>{ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(d,e);ctx.stroke()};
- ctx.shadowBlur=0;ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(0,3,24,6,0,0,6.28);ctx.fill();ctx.shadowColor=glow;ctx.shadowBlur=15;
- // articulated skeleton: shoulder, elbow, wrist, hip, knee, ankle
- let headY=crouch?-77:-91,shoulder=crouch?-56:-69,hip=crouch?-31:-40;
- ctx.strokeStyle=col;ctx.lineWidth=6;ctx.beginPath();ctx.arc(0,headY,12,0,6.28);ctx.stroke();
- line(0,headY+13,lean,hip,7);
- // arms with elbow joints
- let a1=0,a2=0;
- if(atk==='punch'||atk==='special'){line(0,shoulder,22,shoulder+2,6);line(22,shoulder+2,atk==='special'?84:65,shoulder+12,7);line(0,shoulder,-17,shoulder+16,6);line(-17,shoulder+16,-25,shoulder+31,5)}
- else if(isPlayer&&held.guard){line(0,shoulder,18,shoulder-9,6);line(18,shoulder-9,28,shoulder-23,6);line(0,shoulder,-17,shoulder-8,6);line(-17,shoulder-8,-27,shoulder-22,6)}
- else{let swing=Math.abs(f.vx)>.5?walk*8:0;line(0,shoulder,18,shoulder+15+swing,6);line(18,shoulder+15+swing,26,shoulder+31,5);line(0,shoulder,-17,shoulder+15-swing,6);line(-17,shoulder+15-swing,-24,shoulder+31,5)}
- // legs, with kick pose
- if(atk==='kick'||atk==='special'){line(lean,hip,12,hip+15,7);line(12,hip+15,atk==='special'?90:-5,hip+25,8);line(lean,hip,-12,hip+21,6);line(-12,hip+21,-16,0,6)}
- else{let sw=Math.abs(f.vx)>.5?walk*13:0;line(lean,hip,-13+sw,hip+22,7);line(-13+sw,hip+22,-15-sw*.25,0,6);line(lean,hip,13-sw,hip+22,7);line(13-sw,hip+22,16+sw*.25,0,6)}
- if(atk==='special'){ctx.strokeStyle='#eaffff';ctx.lineWidth=3;ctx.shadowBlur=26;ctx.beginPath();ctx.arc(0,-54,58,-.95,.85);ctx.stroke()}
- if(dodge){ctx.globalAlpha=.25;ctx.strokeStyle=col;ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-35,-45);ctx.lineTo(-65,-30);ctx.stroke()}
- ctx.restore()
-}
-function background(){let gr=ctx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0a1328');gr.addColorStop(.7,'#15213a');gr.addColorStop(1,'#080d17');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);for(let i=0;i<14;i++){let x=i*W/13;ctx.fillStyle=i%2?'#192b47':'#202b43';ctx.fillRect(x,H*.27,3,H*.48);ctx.fillStyle='#55eaff1b';ctx.fillRect(x-7,H*.32,17,3)}ctx.fillStyle='#182943';ctx.fillRect(0,floor()+3,W,H-floor());ctx.strokeStyle='#35506e';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,floor());ctx.lineTo(W,floor());ctx.stroke();ctx.strokeStyle='#5de5ff1a';for(let i=0;i<12;i++){ctx.beginPath();ctx.moveTo(W/2,floor());ctx.lineTo(i*W/11,H);ctx.stroke()}}
-function update(dt){if(!playing||finished)return;let s=dt/16.67;clock+=dt;
- for(let f of [player,enemy]){f.cool=Math.max(0,f.cool-s);f.stun=Math.max(0,f.stun-s);f.dodge=Math.max(0,f.dodge-s);if(f.phase>0){f.phase=Math.max(0,f.phase-s);if(!f.phase)f.attack=''}}
- player.face=enemy.x>player.x?1:-1;enemy.face=-player.face;
- if(!player.stun){let dir=(held.right?1:0)-(held.left?1:0);if(player.dodge<=0)player.vx=dir*(held.crouch?1.7:4.3);if(held.jump&&player.ground){player.vy=-11;player.ground=false}}else player.vx*=.9;
- player.x=clamp(player.x+player.vx*s,22,W-22);player.vy+=.55*s;player.y+=player.vy*s;if(player.y>=floor()){player.y=floor();player.vy=0;player.ground=true}
- let dist=Math.abs(enemy.x-player.x),dir=enemy.x>player.x?-1:1;if(!enemy.stun){if(dist>92)enemy.vx=dir*(dist>205?2.5:1.2);else{enemy.vx*=.75;if(enemy.cool<=0&&Math.random()<.035)startAttack(enemy,Math.random()<.6?'punch':'kick')}}else enemy.vx*=.9;
- enemy.x=clamp(enemy.x+enemy.vx*s,22,W-22);enemy.vy+=.55*s;enemy.y+=enemy.vy*s;if(enemy.y>=floor()){enemy.y=floor();enemy.vy=0;enemy.ground=true}
- if(player.attack&&player.phase<(player.attack==='special'?24:player.attack==='kick'?17:12)&&!player.hitDone){impact(player,enemy,player.attack);player.hitDone=true}
- if(enemy.attack&&enemy.phase<(enemy.attack==='kick'?17:12)&&!enemy.hitDone){impact(enemy,player,enemy.attack);enemy.hitDone=true}
- player.comboT=Math.max(0,player.comboT-s);if(!player.comboT)player.combo=0;
- if(seqPlaying){seqWait-=s;if(seqWait<=0){if(seqIndex<sequence.length){let m=sequence[seqIndex++];execute(m);seqWait=m==='special'?38:25}else{seqPlaying=false;seqIndex=0;say('SEQUÊNCIA FINALIZADA')}}}
- for(let q of particles){q.x+=q.vx*s;q.y+=q.vy*s;q.vy+=.12*s;q.life-=s}particles=particles.filter(q=>q.life>0);for(let q of labels){q.y-=.8*s;q.life-=s}labels=labels.filter(q=>q.life>0);shake=Math.max(0,shake-s);
- document.querySelector('#php').style.width=player.hp+'%';document.querySelector('#ehp').style.width=enemy.hp+'%';document.querySelector('#enfill').style.width=player.energy+'%';document.querySelector('#clock').innerHTML='ARENA 01<br>'+new Date(clock).toISOString().slice(14,19);
- if(player.hp<=0||enemy.hp<=0){finished=true;say(enemy.hp<=0?'VITÓRIA!':'DERROTA');setTimeout(()=>{document.querySelector('#intro').style.display='grid';document.querySelector('.panel h1').innerHTML=enemy.hp<=0?'VOCÊ <span>VENCEU!</span>':'FIM DE JOGO';document.querySelector('#start').textContent='JOGAR NOVAMENTE'},850)}
-}
-function render(){ctx.save();if(shake)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);background();drawStick(player,true);drawStick(enemy,false);for(let q of particles){ctx.globalAlpha=clamp(q.life/24,0,1);ctx.fillStyle=q.col;ctx.fillRect(q.x,q.y,4,4)}ctx.globalAlpha=1;for(let q of labels){ctx.globalAlpha=q.life/42;ctx.fillStyle='white';ctx.font='bold 20px system-ui';ctx.fillText(q.t,q.x,q.y)}ctx.globalAlpha=1;ctx.restore()}
-function loop(t){let dt=Math.min(34,t-(last||t));last=t;update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.querySelectorAll('[data-k]').forEach(b=>{let k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('down');b.setPointerCapture(e.pointerId);moveInput(k,true)});let end=()=>{b.classList.remove('down');moveInput(k,false)};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);b.addEventListener('lostpointercapture',end)});
-const keymap={a:'left',d:'right',w:'jump',s:'crouch',j:'punch',k:'kick',l:'guard',u:'arm',i:'leg',o:'special',' ':'dodge',g:'grab'};addEventListener('keydown',e=>{let k=keymap[e.key.toLowerCase()];if(k){e.preventDefault();moveInput(k,true)}});addEventListener('keyup',e=>{let k=keymap[e.key.toLowerCase()];if(k)moveInput(k,false)});
-document.querySelector('#start').onclick=()=>{player.x=W*.3;enemy.x=W*.7;player.y=enemy.y=floor();for(let f of [player,enemy]){f.hp=100;f.energy=0;f.vx=f.vy=0;f.attack='';f.phase=f.cool=f.stun=f.dodge=0;f.combo=0}clock=0;finished=false;playing=true;sequence=[];seqPlaying=false;document.querySelector('#intro').style.display='none';document.querySelector('.panel h1').innerHTML='STICK <span>ARENA 3.0</span>';document.querySelector('#start').textContent='ENTRAR NA ARENA'};
-document.querySelector('#closeEditor').onclick=()=>document.querySelector('#editor').style.display='none';
-function showSeq(){document.querySelector('#sequence').textContent=sequence.length?sequence.map(x=>({punch:'SOCO',kick:'CHUTE',dodge:'ESQUIVA',grab:'AGARRÃO',special:'ESPECIAL'}[x])).join('  →  '):'Sequência vazia'}
-document.querySelector('#addMove').onclick=()=>{sequence.push(document.querySelector('#move').value);showSeq()};
-document.querySelector('#clearSequence').onclick=()=>{sequence=[];seqPlaying=false;showSeq()};
-document.querySelector('#playSequence').onclick=()=>{if(!playing||!sequence.length){say('ADICIONE MOVIMENTOS');return}seqIndex=0;seqWait=1;seqPlaying=true;document.querySelector('#editor').style.display='none';say('EXECUTANDO!')};
-})();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error));
-}
+const $=id=>document.getElementById(id);
+const canvas=$('arena'),ctx=canvas.getContext('2d');
+let W=960,H=540,dpr=1,mode='versus',mapIndex=0,paused=false,ended=false,last=0,elapsed=0,roundTime=99,toastTimer=0;
+let settings={shake:true,fx:true};let keys={};let stick={x:0,y:0,active:false,pid:null};
+const maps=[
+ {name:'NEON DOCK',sub:'Porto industrial à noite',sky:['#071323','#183c55'],floor:'#111d2a',glow:'#39e8ff',kind:0},
+ {name:'DUST YARD',sub:'Pátio de treino ao pôr do sol',sky:['#251a20','#9a583b'],floor:'#392a27',glow:'#ffad69',kind:1},
+ {name:'NIGHT ROOFTOP',sub:'Telhados sob a cidade',sky:['#090d24','#30336b'],floor:'#16172c',glow:'#a69aff',kind:2}
+];
+const fighter=(x,color,accent,face)=>({x,y:0,vx:0,vy:0,color,accent,face,hp:100,st:100,dir:face,act:'idle',actT:0,hitT:0,flash:0,block:false,combo:0,comboT:0,attackId:0,ground:true,walk:0,aiT:0,aiMove:0});
+let p1,p2;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+function closeSub(){$('subpanel').style.display='none'}
+function openSub(which){let body='';if(which==='maps'){body='<h2>SELECIONE A ARENA</h2><div class="choices">'+maps.map((m,i)=>`<button class="choice ${i===mapIndex?'selected':''}" onclick="mapIndex=${i};openSub('maps')"><b>${m.name}</b><small>${m.sub}</small></button>`).join('')+'</div>'}
+if(which==='controls')body='<h2>COMANDOS DE COMBATE</h2><div class="tag" style="max-width:none"><b>ANALÓGICO:</b> mover para frente/trás e controlar distância.<br><br><b>SOC:</b> golpe rápido. Toques em sequência encaixam combos.<br><b>CHU:</b> chute com maior alcance.<br><b>DEF:</b> segure para bloquear golpes frontais.<br><b>ESQ:</b> esquiva rápida usando energia.<br><b>AGAR:</b> aproximação e agarrão.<br><b>SP:</b> ataque especial, consome bastante energia.<br><br><b>TECLADO:</b> A/D mover, J soco, K chute, L agarrão, I especial, O defesa, Espaço esquiva, Esc pausa.</div>';
+if(which==='settings')body=`<h2>CONFIGURAÇÕES</h2><div class="tag" style="max-width:none">Efeitos visuais: <b>${settings.fx?'ATIVADOS':'DESATIVADOS'}</b><br>Vibração de tela: <b>${settings.shake?'ATIVADA':'DESATIVADA'}</b><br><br>O jogo tenta entrar em tela cheia e travar a orientação horizontal ao começar. Se o navegador não permitir, gire o aparelho manualmente.</div><div class="choices" style="margin-top:15px"><button class="choice" onclick="settings.fx=!settings.fx;openSub('settings')">EFEITOS: ${settings.fx?'ON':'OFF'}</button><button class="choice" onclick="settings.shake=!settings.shake;openSub('settings')">IMPACTO: ${settings.shake?'ON':'OFF'}</button><button class="choice" onclick="goFullscreen()">TELA CHEIA</button></div>`;
+$('subcontent').innerHTML=body+'<div class="subactions"><button onclick="closeSub()">VOLTAR</button></div>';$('subpanel').style.display='flex'}
+async function orient(){try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation?.lock)await screen.orientation.lock('landscape')}catch(e){}}
+async function goFullscreen(){await orient()}
+function startGame(m){mode=m;orient();$('menu').style.display='none';$('subpanel').style.display='none';$('game').style.display='block';paused=false;ended=false;elapsed=0;roundTime=99;p1=fighter(W*.28,'#eaf7ff','#50e6ff',1);p2=fighter(W*.72,'#ffbd83','#ff754d',-1);p1.y=p2.y=0;p1.dir=1;p2.dir=-1;showToast(mode==='training'?'MODO TREINO':'FIGHT!');last=performance.now();requestAnimationFrame(loop)}
+function showToast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastTimer=1.25}
+function pauseGame(){if(ended)return;paused=true;$('pauseMenu').style.display='flex';$('pauseTitle').textContent='PAUSADO';$('pauseText').textContent='A luta está congelada.'}
+function resumeGame(){paused=false;$('pauseMenu').style.display='none';last=performance.now();requestAnimationFrame(loop)}
+function restartGame(){startGame(mode)}
+function backToMenu(){paused=true;$('game').style.display='none';$('menu').style.display='flex';$('pauseMenu').style.display='none';try{screen.orientation.unlock()}catch(e){}}
+function finish(winner){ended=true;paused=true;$('pauseMenu').style.display='flex';$('pauseTitle').textContent=winner==='draw'?'EMPATE':winner==='p1'?'VITÓRIA!':'DERROTA';$('pauseText').textContent=winner==='p1'?'Você dominou a arena.':'A luta acabou. Tente outra estratégia.'; }
+function action(f,act){if(ended||paused)return;if(act==='block'){f.block=true;return}if(act==='dodge'){if(f.st>=15){f.st-=15;f.act='dodge';f.actT=.28;f.vx=-f.dir*440;f.hitT=.2}return}
+let cost={punch:7,kick:12,grab:14,special:35}[act]||0;if(f.st<cost)return;f.st-=cost;f.act=act;f.actT=act==='punch'?.24:act==='kick'?.38:act==='grab'?.42:.58;f.attackId++;f.hitT=act==='special'?.42:.25;f.block=false}
+function doHit(a,b){if(a.hitT<=0||a.act==='dodge'||a.act==='idle'||a.act==='block')return;let range=a.act==='kick'?100:a.act==='special'?185:a.act==='grab'?76:70;let dist=Math.abs(a.x-b.x);if(dist<range&&Math.sign(b.x-a.x)===a.dir){if(b.block&&b.dir===-a.dir){a.hitT=0;b.st=Math.max(0,b.st-8);showToast('BLOCK!');return}if(b.flash>0)return;let damage=a.act==='punch'?7:a.act==='kick'?12:a.act==='grab'?15:24;if(mode==='training'&&b===p2)damage*=.65;b.hp=Math.max(0,b.hp-damage);b.flash=.18;b.vx=a.dir*(a.act==='special'?360:180);b.vy=a.act==='special'?-160:-70;b.ground=false;a.hitT=0;a.combo++;a.comboT=1.1;if(a.combo>=3)showToast(a.combo+' HIT COMBO');if(settings.shake)shake=.13;if(b.hp<=0)finish(a===p1?'p1':'p2')}}
+let shake=0;
+function ai(dt){if(mode==='training'){p2.block=false;return}p2.aiT-=dt;if(p2.aiT<=0){p2.aiT=.28+Math.random()*.35;let d=p1.x-p2.x;p2.dir=Math.sign(d)||-1;if(Math.abs(d)>130){p2.aiMove=Math.sign(d)}else{p2.aiMove=0;let r=Math.random();if(r<.35)action(p2,'punch');else if(r<.55)action(p2,'kick');else if(r<.72)action(p2,'block');else if(r<.82)action(p2,'dodge')}}p2.block=p2.act==='block';p2.vx+=(p2.aiMove*155-p2.vx)*Math.min(1,dt*7)}
+function updateF(f,dt,enemy){f.actT=Math.max(0,f.actT-dt);f.hitT=Math.max(0,f.hitT-dt);f.flash=Math.max(0,f.flash-dt);f.comboT-=dt;if(f.comboT<=0)f.combo=0;f.st=Math.min(100,f.st+(f.block?7:15)*dt);if(f!==p2){let target=stick.x*230+(keys.KeyD?190:0)-(keys.KeyA?190:0);if(Math.abs(stick.x)>.1)f.vx+=(target-f.vx)*Math.min(1,dt*9);else if(!keys.KeyD&&!keys.KeyA)f.vx*=Math.pow(.0008,dt)}f.x+=f.vx*dt;f.vx*=Math.pow(.08,dt);if(f.x<35)f.x=35;if(f.x>W-35)f.x=W-35;f.dir=Math.sign(enemy.x-f.x)||f.dir;f.walk+=Math.abs(f.vx)*dt*.025;if(f.actT<=0&&f.act!=='idle'&&f.act!=='block')f.act='idle';if(f.act==='block'&&!f.block)f.act='idle';if(f!==p2&&f.block===false&&keys.KeyO)f.block=true;if(f!==p2&&!keys.KeyO)f.block=false}
+function update(dt){if(paused)return;elapsed+=dt;roundTime=Math.max(0,99-Math.floor(elapsed));$('timer').textContent=String(roundTime).padStart(2,'0');ai(dt);updateF(p1,dt,p2);updateF(p2,dt,p1);doHit(p1,p2);doHit(p2,p1);if(roundTime<=0)finish(p1.hp===p2.hp?'draw':p1.hp>p2.hp?'p1':'p2');$('hp1').style.width=p1.hp+'%';$('hp2').style.width=p2.hp+'%';$('st1').style.width=p1.st+'%';$('st2').style.width=p2.st+'%';if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)$('toast').style.opacity=0}shake=Math.max(0,shake-dt)}
+function drawBackground(){let m=maps[mapIndex],g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,m.sky[0]);g.addColorStop(1,m.sky[1]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.globalAlpha=.24;for(let i=0;i<13;i++){let bw=W/13;let bh=H*(.12+((i*37)%61)/100);ctx.fillStyle=i%2?'#07101d':'#172b45';ctx.fillRect(i*bw,H*.62-bh,bw-3,bh);for(let y=H*.62-bh+10;y<H*.62;y+=15)for(let x=i*bw+8;x<(i+1)*bw-5;x+=14){ctx.fillStyle=m.glow;ctx.fillRect(x,y,3,4)}}ctx.restore();ctx.fillStyle=m.floor;ctx.fillRect(0,H*.73,W,H*.27);ctx.strokeStyle=m.glow;ctx.globalAlpha=.38;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,H*.73);ctx.lineTo(W,H*.73);ctx.stroke();ctx.globalAlpha=1;for(let i=0;i<9;i++){ctx.strokeStyle='#ffffff12';ctx.beginPath();ctx.moveTo(W/2+(i-4)*W*.08,H*.73);ctx.lineTo(W/2+(i-4)*W*.23,H);ctx.stroke()}ctx.fillStyle='#ffffff10';ctx.fillRect(W*.5-1,H*.73,2,H*.27)}
+function drawFighter(f){let ground=H*.73,scale=Math.min(W/900, H/480);let x=f.x,y=ground+(f.y||0),dir=f.dir;let t=performance.now()/1000;let walk=Math.sin(f.walk*2.3)*Math.min(1,Math.abs(f.vx)/120);let bob=Math.abs(f.vx)>20?Math.abs(walk)*3:Math.sin(t*3+f.x)*1.5;let pose={armF:[.42,.15],armB:[-.35,.28],legF:[.23,.55],legB:[-.2,.55]};if(f.act==='punch'){pose.armF=[.95,-.08]}if(f.act==='kick'){pose.legF=[.95,.12];pose.armB=[-.55,-.2]}if(f.act==='special'){pose.armF=[1.15,-.22];pose.armB=[.65,-.25]}if(f.act==='grab'){pose.armF=[.78,.05]}if(f.block){pose.armF=[.45,-.38];pose.armB=[.15,-.42]}if(f.act==='dodge'){pose.legF=[.5,.5];pose.armF=[.4,-.4]}
+ctx.save();ctx.translate(x,y+bob);ctx.scale(scale,scale);ctx.scale(dir,1);ctx.lineCap='round';ctx.lineJoin='round';let glow=f.accent;ctx.shadowColor=glow;ctx.shadowBlur=f.act==='special'?25:8;let stroke=f.flash>0?'#ffffff':f.color;ctx.strokeStyle=stroke;ctx.lineWidth=7;let lean=f.act==='dodge'?.45:f.act==='kick'?.12:0;let hipY=-67,shoulderY=-124+lean*15,headY=-151;let hipX=lean*18,shoulderX=lean*20;
+function line(x1,y1,x2,y2,w=7){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+ctx.fillStyle=stroke;ctx.beginPath();ctx.arc(shoulderX,headY,15,0,Math.PI*2);ctx.fill();ctx.strokeStyle=glow;ctx.lineWidth=2;ctx.stroke();
+ctx.strokeStyle=stroke;line(shoulderX,shoulderY,hipX,hipY,9);
+let arm1=[shoulderX+pose.armF[0]*38,shoulderY+pose.armF[1]*45],arm2=[arm1[0]+pose.armF[0]*28,arm1[1]+pose.armF[1]*28];
+let back1=[shoulderX+pose.armB[0]*38,shoulderY+pose.armB[1]*45],back2=[back1[0]+pose.armB[0]*28,back1[1]+pose.armB[1]*28];
+line(shoulderX,shoulderY,arm1[0],arm1[1]);line(arm1[0],arm1[1],arm2[0],arm2[1],6);line(shoulderX,shoulderY,back1[0],back1[1]);line(back1[0],back1[1],back2[0],back2[1],6);
+let legA=f.act==='kick'?[hipX+72,hipY+3]:[hipX+pose.legF[0]*42,hipY+pose.legF[1]*75+walk*9];let footA=f.act==='kick'?[legA[0]+48,legA[1]-5]:[legA[0]+pose.legF[0]*24,legA[1]+25];let legB=[hipX-17,hipY+43-walk*8],footB=[hipX-30+walk*9,ground-y+8];line(hipX,hipY,legA[0],legA[1]);line(legA[0],legA[1],footA[0],footA[1],7);line(hipX,hipY,legB[0],legB[1]);line(legB[0],legB[1],footB[0],footB[1],7);
+ctx.shadowBlur=0;ctx.fillStyle=glow;ctx.beginPath();ctx.arc(arm2[0],arm2[1],5,0,7);ctx.fill();if(f.act==='special'){ctx.strokeStyle=glow;ctx.globalAlpha=.65;ctx.lineWidth=4;ctx.beginPath();ctx.arc(shoulderX+dir*75,-100,30,-1.2,1.2);ctx.stroke()}ctx.restore()}
+function render(){ctx.save();if(shake>0){let s=shake*35;ctx.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}drawBackground();if(p1&&p2){drawFighter(p1);drawFighter(p2)}ctx.restore()}
+function loop(now){if($('game').style.display==='none')return;if(paused)return;let dt=Math.min(.033,(now-last)/1000||.016);last=now;update(dt);render();if(!paused)requestAnimationFrame(loop)}
+document.querySelectorAll('[data-act]').forEach(btn=>{let a=btn.dataset.act;btn.addEventListener('pointerdown',e=>{e.preventDefault();btn.setPointerCapture?.(e.pointerId);if(a==='block'){p1.block=true;p1.act='block'}else action(p1,a)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,e=>{if(a==='block'&&p1){p1.block=false;if(p1.act==='block')p1.act='idle'}}))});
+const stickArea=$('stickArea'),knob=$('stickKnob');function setStick(e){let r=stickArea.getBoundingClientRect(),cx=r.left+r.width*.42,cy=r.top+r.height*.58,dx=e.clientX-cx,dy=e.clientY-cy,max=r.width*.32,len=Math.hypot(dx,dy)||1;dx*=Math.min(1,max/len);dy*=Math.min(1,max/len);stick.x=dx/max;stick.y=dy/max;knob.style.left=(24.5+stick.x*22)+'%';knob.style.bottom=(22.5-stick.y*22)+'%'}
+stickArea.addEventListener('pointerdown',e=>{stick.active=true;stick.pid=e.pointerId;stickArea.setPointerCapture(e.pointerId);setStick(e)});stickArea.addEventListener('pointermove',e=>{if(stick.active&&e.pointerId===stick.pid)setStick(e)});function resetStick(){stick.active=false;stick.x=stick.y=0;knob.style.left='24.5%';knob.style.bottom='22.5%'}stickArea.addEventListener('pointerup',resetStick);stickArea.addEventListener('pointercancel',resetStick);
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.repeat)return;if(!p1||paused)return;let a={KeyJ:'punch',KeyK:'kick',KeyL:'grab',KeyI:'special',Space:'dodge'}[e.code];if(a)action(p1,a);if(e.code==='Escape')pauseGame()});addEventListener('keyup',e=>{keys[e.code]=false});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
 </body></html>

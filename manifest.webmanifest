@@ -1,14 +1,12 @@
 {
-  "id": "./",
-  "name": "Stick Arena 3.0",
+  "name": "STICK ARENA",
   "short_name": "Stick Arena",
-  "description": "Jogo de luta 2D stickman.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "landscape",
-  "background_color": "#080b14",
-  "theme_color": "#080b14",
+  "background_color": "#080d18",
+  "theme_color": "#080d18",
   "icons": [
     {
       "src": "icon-192.png",
